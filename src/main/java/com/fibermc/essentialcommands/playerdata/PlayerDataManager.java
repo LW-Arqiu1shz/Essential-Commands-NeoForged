@@ -26,11 +26,8 @@ import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.world.damagesource.DamageSource;
 
-import net.fabricmc.fabric.api.event.Event;
-import net.fabricmc.fabric.api.event.EventFactory;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.networking.v1.PacketSender;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import com.fibermc.essentialcommands.events.Event;
+import com.fibermc.essentialcommands.events.EventFactory;
 
 import dev.jpcode.eccore.config.expression.ExpressionEvaluationContext;
 
@@ -64,12 +61,7 @@ public class PlayerDataManager {
         PlayerDeathCallback.EVENT.register(
             PlayerDataManager::handleSetPreviousLocationForDeath
         );
-        ServerTickEvents.END_SERVER_TICK.register((MinecraftServer server) ->
-            PlayerDataManager.getInstance().tick(server)
-        );
-        ServerPlayConnectionEvents.JOIN.register(
-            PlayerDataManager::handleSendMotdForGameJoin
-        );
+        // NeoForge port: server tick and join (MOTD) are hooked from EssentialCommands' NeoForge event listeners.
     }
 
     public static final Event<PlayerDataManagerTickCallback> TICK_EVENT =
@@ -84,13 +76,8 @@ public class PlayerDataManager {
                 }
         );
 
-    private static void handleSendMotdForGameJoin(
-        ServerGamePacketListenerImpl handler,
-        PacketSender sender,
-        MinecraftServer server
-    ) {
+    public static void handleSendMotdForGameJoin(ServerPlayer player) {
         if (CONFIG.ENABLE_MOTD) {
-            var player = handler.getPlayer();
             MotdCommand.exec(player);
         }
     }

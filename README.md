@@ -1,133 +1,110 @@
-<div align="center">
+# 基础命令 · Essential Commands NeoForged
 
-<!-- <img alt="Example Icon" src="src/main/resources/assets/essential_commands/icon.jpg" width="128"> -->
+> 本分支 / This branch: **26.1.2NeoForge**
 
-# Essential Commands
+[中文](#中文) · [English](#english)
 
-Configurable, permissions-backed utility commands for Fabric servers.
+> 原作者 / Original author：**John Paul R.**（[John-Paul-R/Essential-Commands](https://github.com/John-Paul-R/Essential-Commands)）
+> NeoForge 移植 / NeoForge port：**Arqiu-owo** · License: `MIT` — see [LICENSE](LICENSE)
 
-[![Release](https://img.shields.io/github/v/release/John-Paul-R/essential-commands?style=for-the-badge&include_prereleases&sort=semver)][releases]
-[![Available For](https://img.shields.io/badge/dynamic/json?label=Available%20For&style=for-the-badge&color=34aa2f&query=$[:]&url=https%3A%2F%2Fwww.jpcode.dev%2Fessentialcommands%2Fsupported_mc_versions.json)][modrinth:files]
+---
 
-[![Modrinth Downloads](https://img.shields.io/modrinth/dt/essential-commands?color=00AF5C&label=modrinth&style=for-the-badge&logo=modrinth)][modrinth:files]
-[![Curseforge Downloads](https://img.shields.io/badge/dynamic/json?color=f16436&style=for-the-badge&label=CurseForge&query=downloadCount&url=https://www.fibermc.com/api/v1.0/ForeignMods/475964&logo=CurseForge)][curseforge:files]
-[![GitHub Downloads (all releases)](https://img.shields.io/github/downloads/John-Paul-R/Essential-Commands/total?style=for-the-badge&label=GitHub&prefix=downloads%20&color=4078c0&logo=github)][releases]
+## 中文
 
-</div>
+这是 John Paul R. 的 Fabric 模组 [Essential Commands](https://github.com/John-Paul-R/Essential-Commands) 的**非官方** NeoForge 移植版。
+本仓库是原仓库的 fork：`26.1.2NeoForge` 分支接在原作者 `26.x` 分支的提交 `29df793`（0.42.0）后面，移植改动都在这之后的提交里。
 
-## Description
+**移植版的问题请到[本仓库的 Issues](../../issues) 反馈，不要去打扰原作者。**
 
-Essential Commands is a Minecraft (Fabric) mod that adds several simple commands
-to the game. \
-All commands are [configurable][config-docs] and toggleable. \
-The mod is purely serverside, and is not required on the client. (but it does
-work on singleplayer worlds).
+### 功能
 
-## Permissions
+和原版 0.42.0 相同的一整套服务端命令，例如：
 
-Essential Commands supports permissions mods like LuckPerms! All commands and
-sub-commands have their own permissions node in the form:
+- 传送请求：`/tpa`、`/tpahere`、`/tpaccept`、`/tpdeny`、`/tpcancel`、`/tptoggle`
+- 家与地标：`/home`、`/warp`、`/spawn`、`/back`、`/randomteleport`（`/rtp`）、`/top`、`/bed`
+- 玩家：`/nickname`（支持颜色、渐变等标签）、`/fly`、`/invuln`、`/afk`、`/feed`、`/heal`、`/repair`、`/near`
+- 随身工作台：`/workbench`、`/anvil`、`/enderchest`、`/stonecutter`、`/grindstone`、`/wastebin`
+- 服务器：`/motd`、`/rules`、`/gametime`、`/essentialcommands config reload`
 
-`essentialcommands.<command>.<subcommand>`
+配置文件是 `config/EssentialCommands.properties`，说明见原作者的 [配置文档](https://github.com/John-Paul-R/Essential-Commands/wiki/Config-Documentation)。
+消息会按每个玩家的游戏语言发送（自带中文）。
 
-_Note: The config option `use_permissions_api` must be set to `true` for
-permissions to have an effect._ ([Permissions
-Quickstart][permissions-quickstart])
+**只需要装在服务端**（单人和局域网只要房主装）。客户端装上只会多出模组列表里的中文名和介绍。
 
-## Commands
+### 和原版的不同
 
-All of these commands support automatic tab completion using Minecraft's new
-commands system.
+原版用到的几个 Fabric 专用库在 NeoForge 上没有，移植版用模组内自带的小实现代替：
 
-See the [full List of Commands & Permissions][commands-permissions-list].
+- **权限**：不支持 LuckPerms 等权限模组，只按原版 OP 等级判断。
+- **MOTD 占位符**：只支持 `%player:name%`、`%player:displayname%`、`%essential_commands:nickname%`、`%server:online%`、`%server:max_players%`、`%server:motd%`。
+- **文字标签**：昵称和 MOTD 支持颜色、`<b>` `<i>` `<u>` `<st>` `<obf>`、`<gradient>`、`<rainbow>`，MOTD 里还能用 `<url>` 和 `<hover>`。
+- 去掉了 Melius Vanish 联动和 Modrinth 更新检查。
 
-### Spawn
+### 支持的版本
 
-- /spawn
-- /spawn set
+| 分支 | Minecraft | 加载器 |
+|---|---|---|
+| [`26.1.2NeoForge`](../../tree/26.1.2NeoForge) | 26.1.2 | NeoForge 26.1.2.103+ |
 
-### Teleport requests
+原作者的 Fabric 版本在其它分支上（例如 [`26.x`](../../tree/26.x)），和原仓库一样。
 
-- /tpa \<target-player>
-- /tpahere \<target-player>
-- /tpaccept \<target-player>
-- /tpdeny \<target-player>
+### 自己编译
 
-### Player Homes
+需要 **Gradle 9.7+**（仓库里没有附带 Gradle Wrapper）和 **JDK 25**。在本分支根目录运行 `gradle build`，jar 会生成在 `build/libs/` 里。
 
-- /home set \<home-name>
-- /home tp \<home-name>
-- /home delete \<home-name>
-- /home list
+---
 
-### Warps
+## English
 
-- /warp set \<warp-name>
-- /warp tp \<warp-name>
-- /warp delete \<warp-name>
-- /warp list
+An **unofficial** NeoForge port of John Paul R.'s Fabric mod [Essential Commands](https://github.com/John-Paul-R/Essential-Commands).
+This repository is a fork of the original: the `26.1.2NeoForge` branch sits on top of the author's `26.x` commit `29df793` (0.42.0), and all port changes are in the commits after it.
 
-### Back
+**Please report problems with the port in [this repository's Issues](../../issues), not to the original author.**
 
-- /back
+### Features
 
-Want to teleport to where you died? Enable `allow_back_on_death` in the
-[config][config-docs].
+The same set of server-side commands as the original 0.42.0, for example:
 
-### Nickname
+- Teleport requests: `/tpa`, `/tpahere`, `/tpaccept`, `/tpdeny`, `/tpcancel`, `/tptoggle`
+- Homes and warps: `/home`, `/warp`, `/spawn`, `/back`, `/randomteleport` (`/rtp`), `/top`, `/bed`
+- Players: `/nickname` (with color and gradient tags), `/fly`, `/invuln`, `/afk`, `/feed`, `/heal`, `/repair`, `/near`
+- Portable stations: `/workbench`, `/anvil`, `/enderchest`, `/stonecutter`, `/grindstone`, `/wastebin`
+- Server: `/motd`, `/rules`, `/gametime`, `/essentialcommands config reload`
 
-- /nickname set \<nickname>
-- /nickname clear
-- /nickname reveal \<nickname>
+The config file is `config/EssentialCommands.properties`; see the author's [config documentation](https://github.com/John-Paul-R/Essential-Commands/wiki/Config-Documentation).
+Messages are sent in each player's game language.
 
-### Random Teleport (/wild equivalent)
+**Server-side only** (in single player or LAN only the host needs it). On a client it only adds the translated name and description in the mod list.
 
-- /randomteleport
-- /rtp
+### Differences from the original
 
-### Workbench
+A few Fabric-only libraries used by the original don't exist on NeoForge, so the port uses small built-in replacements:
 
-- /workbench
-- /anvil
-- /enderchest
-- /stonecutter
-- /grindstone
-- /wastebin
+- **Permissions**: permission mods such as LuckPerms are not supported; vanilla op levels are used.
+- **MOTD placeholders**: only `%player:name%`, `%player:displayname%`, `%essential_commands:nickname%`, `%server:online%`, `%server:max_players%`, `%server:motd%`.
+- **Text tags**: nicknames and the MOTD support colors, `<b>` `<i>` `<u>` `<st>` `<obf>`, `<gradient>` and `<rainbow>`; the MOTD also supports `<url>` and `<hover>`.
+- Melius Vanish integration and the Modrinth update checker were removed.
 
-### Kitchen sink
+### Supported versions
 
-- /afk
-- /fly
-- /fly \<target-player>
-- /invuln
-- /invuln \<target-player>
-- /top
-- /day
-- /night
-- /gametime
+| Branch | Minecraft | Loader |
+|---|---|---|
+| [`26.1.2NeoForge`](../../tree/26.1.2NeoForge) | 26.1.2 | NeoForge 26.1.2.103+ |
 
-### Config
+The author's Fabric versions stay on the other branches (for example [`26.x`](../../tree/26.x)), as in the original repository.
 
-- /essentialcommands config reload
+### Building
 
-## License
+Requires **Gradle 9.7+** (no Gradle Wrapper is included) and **JDK 25**. Run `gradle build` in this branch's root; the jar is written to `build/libs/`.
 
-Essential Commands is open-sourced software licenced under the [MIT
-license][license].
+---
 
-## Discord
+## 贡献者 / Contributors
 
-Questions? Contact me in [my Discord server][discord].
+- **John Paul R.** and the [Essential Commands contributors](https://github.com/John-Paul-R/Essential-Commands/graphs/contributors) — 原模组 / Original mod
+- **Arqiu-owo** — NeoForge 移植、调试 / NeoForge port and testing
+- **Claude**（Anthropic）— 移植程序 / Port programming
 
-[curseforge:files]:
-    https://www.curseforge.com/minecraft/mc-mods/essential-commands/files
-[modrinth:files]: https://modrinth.com/mod/essential-commands/versions
-[releases]: https://github.com/John-Paul-R/essential-commands/releases
-[license]: LICENSE
-[discord]: https://discord.jpcode.dev/essential-commands
-[config-docs]:
-    https://john-paul-r.github.io/Essential-Commands/#/Config-Documentation
-[commands-permissions-list]:
-    https://john-paul-r.github.io/Essential-Commands/#/List-of-Commands-&-Permissions
-[permissions-quickstart]:
-    https://john-paul-r.github.io/Essential-Commands/#/Permissions-Quickstart
+## License / 许可证
+
+[MIT](LICENSE) — Copyright 2021 John Paul Rutigliano. 移植改动同样以 MIT 发布 / Port changes are released under the same MIT license.

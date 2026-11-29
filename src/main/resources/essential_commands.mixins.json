@@ -1,7 +1,7 @@
 {
   "required": true,
   "package": "com.fibermc.essentialcommands.mixin",
-  "compatibilityLevel": "JAVA_17",
+  "compatibilityLevel": "JAVA_21",
   "mixins": [
     "ClientboundPlayerInfoUpdatePacketActionMixin",
     "DimensionDataStorageInvoker",
@@ -20,8 +20,12 @@
     "TeleportCommandMixin"
   ],
   "client": [
+    "client.ModListScreenMixin",
+    "client.ModListEntryMixin",
+    "client.ModListSortMixin"
   ],
   "injectors": {
     "defaultRequire": 1
-  }
+  },
+  "minVersion": "0.8"
 }

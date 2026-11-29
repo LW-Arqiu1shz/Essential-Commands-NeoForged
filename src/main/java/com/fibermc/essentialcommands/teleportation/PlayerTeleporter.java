@@ -152,7 +152,7 @@ public final class PlayerTeleporter {
                 }
             } else {
                 targetWorld.getChunk((int) targetVec.x >> 4, (int) targetVec.z >> 4);
-                pet.randomTeleport(targetVec.x, targetVec.y + 0.5, targetVec.z, false, BlockTags.CAT_DOES_NOT_TELEPORT_TO);
+                pet.randomTeleport(targetVec.x, targetVec.y + 0.5, targetVec.z, false);
             }
         }
     }

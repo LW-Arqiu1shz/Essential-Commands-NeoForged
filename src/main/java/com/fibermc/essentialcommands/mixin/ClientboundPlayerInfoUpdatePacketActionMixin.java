@@ -23,7 +23,7 @@ public class ClientboundPlayerInfoUpdatePacketActionMixin {
     ClientboundPlayerInfoUpdatePacket.Action.Writer writer;
 
     @Inject(method = "<init>", at = @At(value = "RETURN"))
-    public void ctor(String string, int id, int idAgain, ClientboundPlayerInfoUpdatePacket.Action.Reader reader, ClientboundPlayerInfoUpdatePacket.Action.Writer argWriter, CallbackInfo ci) {
+    public void ctor(String string, int id, ClientboundPlayerInfoUpdatePacket.Action.Reader reader, ClientboundPlayerInfoUpdatePacket.Action.Writer argWriter, CallbackInfo ci) {
         if (!"ADD_PLAYER".equals(string)) {
             return;
         }

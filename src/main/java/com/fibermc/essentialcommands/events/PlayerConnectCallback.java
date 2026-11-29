@@ -3,8 +3,8 @@ package com.fibermc.essentialcommands.events;
 import net.minecraft.network.Connection;
 import net.minecraft.server.level.ServerPlayer;
 
-import net.fabricmc.fabric.api.event.Event;
-import net.fabricmc.fabric.api.event.EventFactory;
+import com.fibermc.essentialcommands.events.Event;
+import com.fibermc.essentialcommands.events.EventFactory;
 
 public interface PlayerConnectCallback {
     Event<PlayerConnectCallback> EVENT = EventFactory.createArrayBacked(

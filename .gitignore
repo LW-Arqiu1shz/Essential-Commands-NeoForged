@@ -1,52 +1,24 @@
-# gradle
+# Gradle / build output
+**/build/
+**/.gradle/
+**/run/
+**/logs/
+*.class
 
-.gradle/
-build/
-out/
-classes/
-
-# eclipse
-
-*.launch
-
-# idea
-
+# IDE
 .idea/
 *.iml
-*.ipr
-*.iws
-
-# vscode
-
-.settings/
 .vscode/
-bin/
-.classpath
-.project
+out/
 
-# macos
+# OS
+Thumbs.db
+desktop.ini
+.DS_Store
 
-*.DS_Store
+# Archives and compiled jars
+*.zip
+*.jar
 
-# fabric
-
-run_*/
-run/
-run.*/
-
-# env
-.env
-
-*.orig
-changelog*.md
-!changelog.md
-cfmd.py
-*cf.md
-showcase.md
-temp.md
-
-remappedSrc
-
-/ec-core/logs
-/logs
-
+# local test round (jar name only)
+round.properties

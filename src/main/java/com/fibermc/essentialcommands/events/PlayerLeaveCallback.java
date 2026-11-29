@@ -2,8 +2,8 @@ package com.fibermc.essentialcommands.events;
 
 import net.minecraft.server.level.ServerPlayer;
 
-import net.fabricmc.fabric.api.event.Event;
-import net.fabricmc.fabric.api.event.EventFactory;
+import com.fibermc.essentialcommands.events.Event;
+import com.fibermc.essentialcommands.events.EventFactory;
 
 public interface PlayerLeaveCallback {
     Event<PlayerLeaveCallback> EVENT = EventFactory.createArrayBacked(PlayerLeaveCallback.class,

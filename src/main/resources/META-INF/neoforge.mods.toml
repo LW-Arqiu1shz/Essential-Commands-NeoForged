@@ -1,0 +1,35 @@
+modLoader = "javafml"
+loaderVersion = "${loader_version_range}"
+license = "MIT"
+issueTrackerURL = "https://github.com/LW-Arqiu1shz/Essential-Commands-NeoForged/issues"
+
+[[mods]]
+modId = "essential_commands"
+version = "${mod_version}"
+displayName = "Essential Commands NeoForged"
+description = '''Various commands to improve your Minecraft experience! (tpa, home, back, warp)
+Unofficial NeoForge port of the Fabric mod Essential Commands by John Paul R.'''
+authors = "John Paul R. (JP79194); NeoForge port: Arqiu-owo"
+displayURL = "https://github.com/LW-Arqiu1shz/Essential-Commands-NeoForged"
+logoFile = "assets/essential_commands/icon.jpg"
+logoBlur = false
+
+[[mixins]]
+config = "essential_commands.mixins.json"
+
+[[dependencies.essential_commands]]
+modId = "neoforge"
+type = "required"
+versionRange = "${neo_version_range}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.essential_commands]]
+modId = "minecraft"
+type = "required"
+versionRange = "${minecraft_version_range}"
+ordering = "NONE"
+side = "BOTH"
+
+[features.essential_commands]
+javaVersion = "[25,)"
