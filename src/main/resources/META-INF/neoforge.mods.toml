@@ -12,6 +12,7 @@ Unofficial NeoForge port of the Fabric mod Essential Commands by John Paul R.'''
 authors = "John Paul R. (JP79194); NeoForge port: Arqiu-owo"
 displayURL = "https://github.com/LW-Arqiu1shz/Essential-Commands-NeoForged"
 logoFile = "assets/essential_commands/icon.jpg"
+iconFile = "icon.png"
 logoBlur = false
 
 [[mixins]]

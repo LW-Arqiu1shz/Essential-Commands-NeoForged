@@ -27,7 +27,7 @@ public final class ModListNames {
 
     /**
      * 搜索用：翻译名 + 原名。搜索框只拿这个字符串做包含匹配，所以中文界面下搜
-     * "Essential Commands NeoForged" 或 "基础命令" 都能找到本模组；它不会显示在界面上。
+     * 翻译名和原名都能找到本模组（本模组目前没有中文名，两者相同）；它不会显示在界面上。
      */
     public static String searchName(IModInfo info, String original) {
         String shown = displayName(info, original);

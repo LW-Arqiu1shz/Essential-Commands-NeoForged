@@ -100,6 +100,5 @@
   "essentialcommands.fullprefix": "[Essential Commands] ",
   "essentialcommands.smallprefix": "[EC] ",
   "cmd.config.reload": "${l:essentialcommands.fullprefix} 已重新加载配置。",
-  "fml.menu.mods.info.displayname.essential_commands": "基础命令",
   "fml.menu.mods.info.description.essential_commands": "各种提升 Minecraft 体验的命令！（tpa、home、back、warp）\n由 John Paul R. 的 Fabric 模组 Essential Commands 非官方移植到 NeoForge。"
 }

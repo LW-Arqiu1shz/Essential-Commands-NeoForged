@@ -1,4 +1,4 @@
-# 基础命令 · Essential Commands NeoForged
+# Essential Commands NeoForged
 
 > 本分支 / This branch: **26.1.2NeoForge**
 
@@ -12,7 +12,7 @@
 ## 中文
 
 这是 John Paul R. 的 Fabric 模组 [Essential Commands](https://github.com/John-Paul-R/Essential-Commands) 的**非官方** NeoForge 移植版。
-本仓库是原仓库的 fork：`26.1.2NeoForge` 分支接在原作者 `26.x` 分支的提交 `29df793`（0.42.0）后面，移植改动都在这之后的提交里。
+本仓库是原仓库的 fork：各移植分支都从原作者 `26.x` 分支的提交 `29df793`（0.42.0）开始，移植改动都在这之后的提交里。
 
 **移植版的问题请到[本仓库的 Issues](../../issues) 反馈，不要去打扰原作者。**
 
@@ -29,7 +29,7 @@
 配置文件是 `config/EssentialCommands.properties`，说明见原作者的 [配置文档](https://github.com/John-Paul-R/Essential-Commands/wiki/Config-Documentation)。
 消息会按每个玩家的游戏语言发送（自带中文）。
 
-**只需要装在服务端**（单人和局域网只要房主装）。客户端装上只会多出模组列表里的中文名和介绍。
+**只需要装在服务端**（单人和局域网只要房主装）。客户端装上只会多出模组列表里的图标和中文介绍。
 
 ### 和原版的不同
 
@@ -45,19 +45,23 @@
 | 分支 | Minecraft | 加载器 |
 |---|---|---|
 | [`26.1.2NeoForge`](../../tree/26.1.2NeoForge) | 26.1.2 | NeoForge 26.1.2.103+ |
+| [`26.3NeoForge`](../../tree/26.3NeoForge) | 26.3 | NeoForge 26.3.0.101+ |
+| [`1.21.1NeoForge`](../../tree/1.21.1NeoForge) | 1.21.1 | NeoForge 21.1+ |
+
+每个版本是一个**分支**（`26.1.2NeoForge` 是默认分支），分支根目录就是 Gradle 工程。1.21.1 版是从 0.42.0 反向移植的，功能和 26.x 版相同。
 
 原作者的 Fabric 版本在其它分支上（例如 [`26.x`](../../tree/26.x)），和原仓库一样。
 
 ### 自己编译
 
-需要 **Gradle 9.7+**（仓库里没有附带 Gradle Wrapper）和 **JDK 25**。在本分支根目录运行 `gradle build`，jar 会生成在 `build/libs/` 里。
+需要 **Gradle 9.7+**（仓库里没有附带 Gradle Wrapper）和对应的 JDK（26.x 用 JDK 25，1.21.1 用 JDK 21）。切换到想要的版本分支，在根目录运行 `gradle build`，jar 会生成在 `build/libs/` 里。
 
 ---
 
 ## English
 
 An **unofficial** NeoForge port of John Paul R.'s Fabric mod [Essential Commands](https://github.com/John-Paul-R/Essential-Commands).
-This repository is a fork of the original: the `26.1.2NeoForge` branch sits on top of the author's `26.x` commit `29df793` (0.42.0), and all port changes are in the commits after it.
+This repository is a fork of the original: the port branches start from the author's `26.x` commit `29df793` (0.42.0), and all port changes are in the commits after it.
 
 **Please report problems with the port in [this repository's Issues](../../issues), not to the original author.**
 
@@ -74,7 +78,7 @@ The same set of server-side commands as the original 0.42.0, for example:
 The config file is `config/EssentialCommands.properties`; see the author's [config documentation](https://github.com/John-Paul-R/Essential-Commands/wiki/Config-Documentation).
 Messages are sent in each player's game language.
 
-**Server-side only** (in single player or LAN only the host needs it). On a client it only adds the translated name and description in the mod list.
+**Server-side only** (in single player or LAN only the host needs it). On a client it only adds the icon and translated description in the mod list.
 
 ### Differences from the original
 
@@ -90,12 +94,16 @@ A few Fabric-only libraries used by the original don't exist on NeoForge, so the
 | Branch | Minecraft | Loader |
 |---|---|---|
 | [`26.1.2NeoForge`](../../tree/26.1.2NeoForge) | 26.1.2 | NeoForge 26.1.2.103+ |
+| [`26.3NeoForge`](../../tree/26.3NeoForge) | 26.3 | NeoForge 26.3.0.101+ |
+| [`1.21.1NeoForge`](../../tree/1.21.1NeoForge) | 1.21.1 | NeoForge 21.1+ |
+
+Each version is a **branch** (`26.1.2NeoForge` is the default); the branch root is the Gradle project. The 1.21.1 version is a backport of 0.42.0 with the same features as the 26.x versions.
 
 The author's Fabric versions stay on the other branches (for example [`26.x`](../../tree/26.x)), as in the original repository.
 
 ### Building
 
-Requires **Gradle 9.7+** (no Gradle Wrapper is included) and **JDK 25**. Run `gradle build` in this branch's root; the jar is written to `build/libs/`.
+Requires **Gradle 9.7+** (no Gradle Wrapper is included) and the matching JDK (JDK 25 for 26.x, JDK 21 for 1.21.1). Check out the branch you want and run `gradle build` in its root; the jar is written to `build/libs/`.
 
 ---
 
