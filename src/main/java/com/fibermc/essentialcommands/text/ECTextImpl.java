@@ -7,8 +7,8 @@ import java.util.regex.Pattern;
 
 import com.fibermc.essentialcommands.types.IStyleProvider;
 import org.jetbrains.annotations.Nullable;
-import xyz.nucleoid.server.translations.api.Localization;
-import xyz.nucleoid.server.translations.api.LocalizationTarget;
+import com.fibermc.essentialcommands.text.lang.Localization;
+import com.fibermc.essentialcommands.text.lang.LocalizationTarget;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -76,8 +76,11 @@ public class ECTextImpl extends ECText {
 
         String template = Localization.raw(key, target());
         if (template == null || !NESTED_REF_PATTERN.matcher(template).find()) {
-            // Fast path: vanilla TranslatableContents -- Server-Translations resolves per recipient.
-            return Component.translatable(key, preppedArgs).withStyle(outerStyle);
+            // Fast path. NeoForge port: the template is resolved here in the target language and sent as the
+            // fallback, so players without the mod still see translated text; clients with it use their own lang file.
+            return (template == null
+                ? Component.translatable(key, preppedArgs)
+                : Component.translatableWithFallback(key, template, preppedArgs)).withStyle(outerStyle);
         }
 
         // Slow path: ${l:nestedKey} present. Pre-resolve the template in our target language,
@@ -86,7 +89,7 @@ public class ECTextImpl extends ECText {
         return inlineNestedKeys(key, template, preppedArgs).withStyle(outerStyle);
     }
 
-    private static MutableComponent inlineNestedKeys(String key, String template, Object[] preppedArgs) {
+    private MutableComponent inlineNestedKeys(String key, String template, Object[] preppedArgs) {
         List<Object> allArgs = new ArrayList<>(preppedArgs.length + 2);
         for (Object a : preppedArgs) allArgs.add(a);
 
@@ -94,7 +97,8 @@ public class ECTextImpl extends ECText {
         StringBuilder rewritten = new StringBuilder();
         while (m.find()) {
             String nestedKey = m.group(1);
-            allArgs.add(Component.translatable(nestedKey));
+            String nested = Localization.raw(nestedKey, target());
+            allArgs.add(nested == null ? Component.translatable(nestedKey) : Component.translatableWithFallback(nestedKey, nested));
             m.appendReplacement(rewritten, Matcher.quoteReplacement("%" + allArgs.size() + "$s"));
         }
         m.appendTail(rewritten);

@@ -5,9 +5,7 @@ import com.fibermc.essentialcommands.commands.helpers.FeedbackReceiver;
 import com.fibermc.essentialcommands.playerdata.PlayerData;
 import com.fibermc.essentialcommands.text.ECText;
 import com.fibermc.essentialcommands.text.TextFormatType;
-import eu.pb4.placeholders.api.ParserContext;
-import eu.pb4.placeholders.api.node.TextNode;
-import eu.pb4.placeholders.api.parsers.TagParser;
+import dev.jpcode.eccore.util.SimpleTagParser;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -52,7 +50,7 @@ public class NicknameSetCommand implements Command<CommandSourceStack> {
             : rawNicknameText;
 
         var nicknameText = ECPerms.check(sender, ECPerms.Registry.nickname_placeholders, 2)
-            ? TagParser.DEFAULT_SAFE.parseComponent(TextNode.convert(nicknameWithContext), ParserContext.of())
+            ? SimpleTagParser.parseComponent(nicknameWithContext, true)
             : nicknameWithContext;
 
         int successCode = PlayerData.access(targetPlayer).setNickname(nicknameText, sender);

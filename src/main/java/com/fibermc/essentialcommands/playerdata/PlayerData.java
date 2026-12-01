@@ -22,9 +22,8 @@ import com.fibermc.essentialcommands.types.MinecraftLocation;
 import com.fibermc.essentialcommands.types.NamedLocationStorage;
 import com.fibermc.essentialcommands.types.NamedMinecraftLocation;
 import com.fibermc.essentialcommands.util.NicknameTextUtil;
-import io.github.ladysnake.pal.Pal;
-import io.github.ladysnake.pal.VanillaAbilities;
-import me.drex.vanish.api.VanishAPI;
+import com.fibermc.essentialcommands.ability.Pal;
+import com.fibermc.essentialcommands.ability.VanillaAbilities;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -49,8 +48,8 @@ import net.minecraft.world.entity.player.Abilities;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.phys.Vec3;
 
-import net.fabricmc.fabric.api.event.Event;
-import net.fabricmc.fabric.api.event.EventFactory;
+import com.fibermc.essentialcommands.events.Event;
+import com.fibermc.essentialcommands.events.EventFactory;
 
 import dev.jpcode.eccore.util.TextUtil;
 import dev.jpcode.eccore.util.TimeUtil;
@@ -307,7 +306,7 @@ public class PlayerData extends SavedData implements IServerPlayerEntityData, IF
                 Pal.grantAbility(this.player, VanillaAbilities.INVULNERABLE, ECAbilitySources.AFK_INVULN);
             }
 
-            if (!EssentialCommands.VANISH_PRESENT || !VanishAPI.isVanished(player)) {
+            if (!EssentialCommands.VANISH_PRESENT) {
                 this.player.level().getServer().getPlayerList().broadcastSystemMessage(
                     ECText.getInstance().getText(
                         "player.afk.enter",
@@ -325,7 +324,7 @@ public class PlayerData extends SavedData implements IServerPlayerEntityData, IF
 
             Pal.revokeAbility(this.player, VanillaAbilities.INVULNERABLE, ECAbilitySources.AFK_INVULN);
 
-            if (!EssentialCommands.VANISH_PRESENT || !VanishAPI.isVanished(player)) {
+            if (!EssentialCommands.VANISH_PRESENT) {
                 this.player.level().getServer().getPlayerList().broadcastSystemMessage(
                     ECText.getInstance().getText(
                         "player.afk.exit",

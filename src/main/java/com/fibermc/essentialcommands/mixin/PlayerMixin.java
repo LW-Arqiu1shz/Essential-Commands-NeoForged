@@ -24,9 +24,12 @@ public abstract class PlayerMixin extends LivingEntityMixin {
 
     }
 
+    // NeoForge port: NeoForge's getDisplayName stores this local 4 times (empty, + prefixes, + team name, + suffixes).
+    // Only modify the third store (the team-decorated name); otherwise the AFK prefix is added repeatedly and
+    // other mods' prefixes are replaced.
     @ModifyVariable(
         method = "getDisplayName",
-        at = @At("STORE"))
+        at = @At(value = "STORE", ordinal = 2))
     // these are just IDE errors, it works in game
     public MutableComponent injected(MutableComponent teamDecoratedName) {
         // Verify that this is a ServerPlayerEntity instance.

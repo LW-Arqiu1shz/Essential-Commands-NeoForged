@@ -6,7 +6,6 @@ import com.fibermc.essentialcommands.EssentialCommands;
 import com.fibermc.essentialcommands.commands.CommandUtil;
 import com.fibermc.essentialcommands.playerdata.PlayerData;
 import com.fibermc.essentialcommands.text.ECText;
-import me.drex.vanish.api.VanishAPI;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -53,7 +52,6 @@ public class NearCommand implements Command<CommandSourceStack> {
             .filter(player ->
                 targetPlayer.getUUID() != player.getUUID()
                 && basePos.closerThan(player.position(), range)
-                && (!EssentialCommands.VANISH_PRESENT || VanishAPI.canSeePlayer((ServerPlayer) player, senderPlayerData.getPlayer()))
             )
             .map(Player::getDisplayName)
             .toList();

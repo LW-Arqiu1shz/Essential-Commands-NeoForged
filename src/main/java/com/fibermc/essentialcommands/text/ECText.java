@@ -4,7 +4,7 @@ import com.fibermc.essentialcommands.access.ServerPlayerEntityAccess;
 import com.fibermc.essentialcommands.playerdata.PlayerProfile;
 import com.fibermc.essentialcommands.types.IStyleProvider;
 import org.jetbrains.annotations.Nullable;
-import xyz.nucleoid.server.translations.api.LocalizationTarget;
+import com.fibermc.essentialcommands.text.lang.LocalizationTarget;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;

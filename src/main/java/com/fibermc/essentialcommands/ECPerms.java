@@ -133,20 +133,9 @@ public final class ECPerms {
     }
 
     public static boolean check(@NotNull CommandSourceStack source, @NotNull Identifier permission, int defaultRequireLevel) {
-        if (CONFIG.USE_PERMISSIONS_API) {
-            try {
-                // TODO: In the future, config option for granting ops all perms.
-                if (defaultRequireLevel > 4) {
-                    return source.checkPermission(permission, false);
-                }
-                return source.checkPermission(permission, PermissionLevel.byId(Math.max(2, defaultRequireLevel)));
-            } catch (Exception e) {
-                EssentialCommands.LOGGER.error(e);
-                return false;
-            }
-        } else {
-            return source.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.byId(defaultRequireLevel)));
-        }
+        // NeoForge port: the Fabric permissions API is not available, so permission nodes always fall back
+        // to vanilla op levels (same as use_permissions_api=false).
+        return source.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.byId(defaultRequireLevel)));
     }
 
     public static boolean check(@NotNull CommandSourceStack source, @NotNull Identifier permission) {
