@@ -34,8 +34,6 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.ComponentArgument;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.permissions.Permission;
-import net.minecraft.server.permissions.PermissionLevel;
 
 import static com.fibermc.essentialcommands.EssentialCommands.*;
 import static net.minecraft.commands.Commands.argument;
@@ -653,7 +651,7 @@ public final class EssentialCommandRegistry {
 
         if (true) {
             essentialCommandsRootNode.addChild(Commands.literal("deleteAllPlayerData")
-                .requires(source -> source.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.OWNERS)))
+                .requires(source -> source.hasPermission(4))
                 .executes(new ClearPlayerDataCommand())
                 .build()
             );
@@ -661,7 +659,7 @@ public final class EssentialCommandRegistry {
 
         if (CONFIG.ENABLE_ESSENTIALSX_CONVERT) {
             essentialCommandsRootNode.addChild(Commands.literal("convertEssentialsXPlayerHomes")
-                .requires(source -> source.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.OWNERS)))
+                .requires(source -> source.hasPermission(4))
                 .executes((source) -> {
                     Path mcDir = source.getSource().getServer().getServerDirectory();
                     try {
@@ -678,7 +676,7 @@ public final class EssentialCommandRegistry {
                 }).build()
             );
             essentialCommandsRootNode.addChild(Commands.literal("convertEssentialsXWarps")
-                .requires(source -> source.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.OWNERS)))
+                .requires(source -> source.hasPermission(4))
                 .executes((source) -> {
                     Path mcDir = source.getSource().getServer().getServerDirectory();
                     EssentialsConvertor.warpConvert(

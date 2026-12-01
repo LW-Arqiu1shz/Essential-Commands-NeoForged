@@ -1,5 +1,7 @@
 package com.fibermc.essentialcommands.types;
 
+import dev.jpcode.eccore.util.Nbt;
+
 import java.util.HashMap;
 
 import com.fibermc.essentialcommands.codec.Codecs;
@@ -40,10 +42,8 @@ public class NamedLocationStorage extends HashMap<String, NamedMinecraftLocation
     }
 
     public CompoundTag writeNbt(CompoundTag nbt) {
-        return CODEC.encode(this, NbtOps.INSTANCE, nbt)
-            .getOrThrow()
-            .asCompound()
-            .orElseThrow();
+        return (CompoundTag) CODEC.encode(this, NbtOps.INSTANCE, nbt)
+            .getOrThrow();
     }
 
     /**
@@ -57,7 +57,7 @@ public class NamedLocationStorage extends HashMap<String, NamedMinecraftLocation
             ListTag homesNbtList = (ListTag) nbt;
             for (Tag t : homesNbtList) {
                 CompoundTag homeTag = (CompoundTag) t;
-                homeTag.getString("homeName").ifPresent((homeName) -> {
+                Nbt.getString(homeTag, "homeName").ifPresent((homeName) -> {
                     var location = MinecraftLocation.fromNbt(homeTag);
                     super.put(homeName, new NamedMinecraftLocation(location, homeName));
                 });
@@ -65,8 +65,8 @@ public class NamedLocationStorage extends HashMap<String, NamedMinecraftLocation
         } else {
             // Legacy compound format
             CompoundTag nbtCompound = (CompoundTag) nbt;
-            nbtCompound.keySet().forEach((key) -> {
-                var location = NamedMinecraftLocation.fromNbt(nbtCompound.getCompound(key).orElseThrow());
+            nbtCompound.getAllKeys().forEach((key) -> {
+                var location = NamedMinecraftLocation.fromNbt(Nbt.getCompound(nbtCompound, key).orElseThrow());
                 if (!key.equals(location.getName())) {
                     throw new RuntimeException("Home key '%s' did not match home name '%s'".formatted(key, location.getName()));
                 }

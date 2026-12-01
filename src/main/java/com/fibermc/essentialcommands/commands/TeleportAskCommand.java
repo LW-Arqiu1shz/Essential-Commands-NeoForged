@@ -52,7 +52,7 @@ public class TeleportAskCommand implements Command<CommandSourceStack> {
             senderPlayer.getDisplayName().copy().withStyle(targetPlayerProfile.getStyle(TextFormatType.Accent))
         );
 
-        String senderName = senderPlayer.getGameProfile().name();
+        String senderName = senderPlayer.getGameProfile().getName();
         new ChatConfirmationPrompt(
             targetPlayer,
             "/tpaccept " + senderName,

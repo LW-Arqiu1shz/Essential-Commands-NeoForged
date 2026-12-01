@@ -1,5 +1,7 @@
 package com.fibermc.essentialcommands.playerdata;
 
+import dev.jpcode.eccore.util.Nbt;
+
 import java.io.File;
 import java.io.IOException;
 import java.util.AbstractMap.SimpleEntry;
@@ -35,6 +37,12 @@ import net.minecraft.world.level.saveddata.SavedData;
 import dev.jpcode.eccore.config.ConfigUtil;
 
 public class PlayerProfile extends SavedData implements IServerPlayerEntityData, IStyleProvider {
+
+    /** 1.21.1 backport: this class saves its own file; SavedData is only used for the dirty flag. */
+    @Override
+    public net.minecraft.nbt.CompoundTag save(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        return tag;
+    }
 
     private ServerPlayer player;
     private final File saveFile;
@@ -138,21 +146,21 @@ public class PlayerProfile extends SavedData implements IServerPlayerEntityData,
 
     public void fromNbt(CompoundTag tag) {
         // `data` was the main obj key in old mc PersistentState schema
-        CompoundTag dataTag = tag.getCompound("data").orElse(tag);
+        CompoundTag dataTag = Nbt.getCompound(tag, "data").orElse(tag);
         this.profileOptions = new ProfileOptions();
 
-        this.profileOptions.formattingDefault = dataTag.getString(StorageKey.FORMATTING_DEAULT)
+        this.profileOptions.formattingDefault = Nbt.getString(dataTag, StorageKey.FORMATTING_DEAULT)
             .flatMap(s -> Optional.ofNullable(ConfigUtil.parseStyle(s)));
 
-        this.profileOptions.formattingAccent = dataTag.getString(StorageKey.FORMATTING_ACCENT)
+        this.profileOptions.formattingAccent = Nbt.getString(dataTag, StorageKey.FORMATTING_ACCENT)
             .flatMap(s -> Optional.ofNullable(ConfigUtil.parseStyle(s)));
 
-        this.profileOptions.formattingError = dataTag.getString(StorageKey.FORMATTING_ERROR)
+        this.profileOptions.formattingError = Nbt.getString(dataTag, StorageKey.FORMATTING_ERROR)
             .flatMap(s -> Optional.ofNullable(ConfigUtil.parseStyle(s)));
 
-        this.profileOptions.printTeleportCoordinates = dataTag.getBoolean(StorageKey.PRINT_TELEPORT_COORDINATES);
+        this.profileOptions.printTeleportCoordinates = Nbt.getBoolean(dataTag, StorageKey.PRINT_TELEPORT_COORDINATES);
 
-        this.profileOptions.allowTeleportRequests = dataTag.getString(StorageKey.ALLOW_TELEPORT_REQUESTS)
+        this.profileOptions.allowTeleportRequests = Nbt.getString(dataTag, StorageKey.ALLOW_TELEPORT_REQUESTS)
             .flatMap(AllowTeleportRequests::fromId);
     }
 

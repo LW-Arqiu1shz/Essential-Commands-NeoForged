@@ -1,7 +1,7 @@
 package com.fibermc.essentialcommands;
 
-import io.github.ladysnake.pal.AbilitySource;
-import io.github.ladysnake.pal.Pal;
+import com.fibermc.essentialcommands.ability.AbilitySource;
+import com.fibermc.essentialcommands.ability.Pal;
 
 public final class ECAbilitySources {
     private ECAbilitySources() {}

@@ -43,7 +43,7 @@ public enum HeightFindingStrategy implements HeightFinder {
 
     private static OptionalInt findYBottomUp(ChunkAccess chunk, int x, int z) {
         final int topY = getChunkHighestNonEmptySectionYOffsetOrTopY(chunk);
-        final int bottomY = chunk.getMinY();
+        final int bottomY = chunk.getMinBuildHeight();
         if (topY <= bottomY) {
             return OptionalInt.empty();
         }
@@ -68,6 +68,6 @@ public enum HeightFindingStrategy implements HeightFinder {
 
     public static int getChunkHighestNonEmptySectionYOffsetOrTopY(ChunkAccess chunk) {
         int i = chunk.getHighestFilledSectionIndex();
-        return i == chunk.getMaxY() ? chunk.getMinY() : SectionPos.sectionToBlockCoord(chunk.getSectionYFromSectionIndex(i));
+        return i == (chunk.getMaxBuildHeight() - 1) ? chunk.getMinBuildHeight() : SectionPos.sectionToBlockCoord(chunk.getSectionYFromSectionIndex(i));
     }
 }

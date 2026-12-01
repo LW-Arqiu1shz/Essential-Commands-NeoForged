@@ -1,5 +1,7 @@
 package com.fibermc.essentialcommands;
 
+import dev.jpcode.eccore.util.Nbt;
+
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -26,10 +28,16 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.storage.LevelResource;
 
-import net.fabricmc.fabric.api.event.Event;
-import net.fabricmc.fabric.api.event.EventFactory;
+import com.fibermc.essentialcommands.events.Event;
+import com.fibermc.essentialcommands.events.EventFactory;
 
 public class WorldDataManager extends SavedData {
+
+    /** 1.21.1 backport: this class saves its own file; SavedData is only used for the dirty flag. */
+    @Override
+    public net.minecraft.nbt.CompoundTag save(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        return tag;
+    }
     private Path saveDir;
     private File worldDataFile;
     private WorldData data;
@@ -61,7 +69,7 @@ public class WorldDataManager extends SavedData {
                 // if files was not JUST created, read data from it.
                 var tag = NbtIo.readCompressed(worldDataFile.toPath(), NbtAccounter.unlimitedHeap());
                 // `data` was the main obj key in old mc PersistentState schema
-                this.data = WorldData.fromNbt(tag.getCompound("data").orElse(tag));
+                this.data = WorldData.fromNbt(Nbt.getCompound(tag, "data").orElse(tag));
                 warpsLoadEvent.invoker().accept(this.data.warps());
             } else {
                 this.setDirty();

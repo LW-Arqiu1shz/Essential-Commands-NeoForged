@@ -52,7 +52,7 @@ public class TopCommand implements Command<CommandSourceStack> {
 
     public static OptionalInt getTop(ChunkAccess chunk, int x, int z) {
         final int maxY = calculateMaxY(chunk);
-        final int bottomY = chunk.getMinY();
+        final int bottomY = chunk.getMinBuildHeight();
         if (maxY <= bottomY) {
             return OptionalInt.empty();
         }
@@ -76,7 +76,7 @@ public class TopCommand implements Command<CommandSourceStack> {
     }
 
     private static int calculateMaxY(ChunkAccess chunk) {
-        final int maxY = chunk.getMaxY();
+        final int maxY = (chunk.getMaxBuildHeight() - 1);
         LevelChunkSection[] sections = chunk.getSections();
         int maxSectionIndex = Math.min(sections.length - 1, maxY >> 4);
 

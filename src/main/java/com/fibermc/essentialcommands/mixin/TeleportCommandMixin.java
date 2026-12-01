@@ -17,20 +17,20 @@ import net.minecraft.server.commands.TeleportCommand;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.Relative;
+import net.minecraft.world.entity.RelativeMovement;
 
 @Mixin(value = TeleportCommand.class)
 public class TeleportCommandMixin {
 
     @Inject(method = "performTeleport",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;teleportTo(Lnet/minecraft/server/level/ServerLevel;DDDLjava/util/Set;FFZ)Z")
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;teleportTo(Lnet/minecraft/server/level/ServerLevel;DDDLjava/util/Set;FF)Z")
     )
     private static void execute(
         CommandSourceStack source,
         Entity target,
         ServerLevel world,
         double x, double y, double z,
-        Set<Relative> movementFlags,
+        Set<RelativeMovement> movementFlags,
         float yaw, float pitch,
         @Coerce Object facingLocation,
         CallbackInfo ci

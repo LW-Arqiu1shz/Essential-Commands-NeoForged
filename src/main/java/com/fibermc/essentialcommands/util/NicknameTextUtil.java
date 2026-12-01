@@ -5,7 +5,7 @@ import com.fibermc.essentialcommands.ECPerms;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public final class NicknameTextUtil {
     private NicknameTextUtil() {}
@@ -42,7 +42,7 @@ public final class NicknameTextUtil {
                     || style.isObfuscated()
                     || style.isStrikethrough()
                     || style.isUnderlined())
-                || !style.getFont().equals(Identifier.parse("minecraft:default"))),
+                || !style.getFont().equals(ResourceLocation.parse("minecraft:default"))),
             (sourcePerms.click || (style.getClickEvent() == null)),
             (sourcePerms.hover || (style.getHoverEvent() == null))
         );

@@ -19,7 +19,7 @@ import org.jetbrains.annotations.NotNull;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 
@@ -98,7 +98,7 @@ public final class EssentialCommandsConfig extends Config<EssentialCommandsConfi
     @ConfigOption public final Option<Integer> RTP_MIN_RADIUS =         new Option<>("rtp_min_radius", RTP_RADIUS.getValue(), (String s) -> parseIntOrDefault(s, RTP_RADIUS.getValue()));
     @ConfigOption public final Option<Integer> RTP_COOLDOWN =           new Option<>("rtp_cooldown", 30, ConfigUtil::parseInt);
     @ConfigOption public final Option<Integer> RTP_MAX_ATTEMPTS =       new Option<>("rtp_max_attempts", 15, ConfigUtil::parseInt);
-    @ConfigOption public final Option<List<String>> RTP_ENABLED_WORLDS = new Option<>("rtp_enabled_worlds", List.of(Level.OVERWORLD.identifier().getPath()), arrayParser(Object::toString));
+    @ConfigOption public final Option<List<String>> RTP_ENABLED_WORLDS = new Option<>("rtp_enabled_worlds", List.of(Level.OVERWORLD.location().getPath()), arrayParser(Object::toString));
     @ConfigOption public final Option<Boolean> BROADCAST_TO_OPS =       new Option<>("broadcast_to_ops", false, Boolean::parseBoolean);
     @ConfigOption public final Option<Boolean> NICK_REVEAL_ON_HOVER =   new Option<>("nick_reveal_on_hover", true, Boolean::parseBoolean);
     @ConfigOption public final Option<Boolean> GRANT_LOWEST_NUMERIC_BY_DEFAULT = new Option<>("grant_lowest_numeric_by_default", true, Boolean::parseBoolean);
@@ -138,35 +138,35 @@ public final class EssentialCommandsConfig extends Config<EssentialCommandsConfi
         RTP_ENABLED_WORLDS.changeEvent.register(configuredWorldIdStrings -> {
             ManagerLocator.getInstance().runAndQueue("RTP_ENABLED_WORLDS", server -> {
                 var worldIds = server.levelKeys().stream()
-                    .map(ResourceKey::identifier)
+                    .map(ResourceKey::location)
                     .collect(Collectors.toSet());
 
-                EssentialCommands.LOGGER.info("Possible world ids: {}", String.join(",", worldIds.stream().map(Identifier::toString).toList()));
+                EssentialCommands.LOGGER.info("Possible world ids: {}", String.join(",", worldIds.stream().map(ResourceLocation::toString).toList()));
 
                 var configuredWorldIds = configuredWorldIdStrings.stream()
-                    .map(Identifier::parse)
+                    .map(ResourceLocation::parse)
                     .toList();
-                EssentialCommands.LOGGER.info("Configured `rtp_enabled_worlds` world ids: {}", String.join(",", configuredWorldIds.stream().map(Identifier::toString).toList()));
+                EssentialCommands.LOGGER.info("Configured `rtp_enabled_worlds` world ids: {}", String.join(",", configuredWorldIds.stream().map(ResourceLocation::toString).toList()));
 
                 var validConfiguredWorldIds = configuredWorldIdStrings.stream()
-                    .map(Identifier::parse)
+                    .map(ResourceLocation::parse)
                     .filter(worldIds::contains)
                     .collect(Collectors.toSet());
 
                 var invalidConfiguredWorldIds = configuredWorldIdStrings.stream()
-                    .map(Identifier::parse)
+                    .map(ResourceLocation::parse)
                     .filter(v -> !worldIds.contains(v))
                     .toList();
 
                 if (invalidConfiguredWorldIds.size() > 0) {
-                    EssentialCommands.LOGGER.warn("{} configured `rtp_enabled_worlds` world ids were invalid: {}", invalidConfiguredWorldIds.size(), String.join(",", invalidConfiguredWorldIds.stream().map(Identifier::toString).toList()));
+                    EssentialCommands.LOGGER.warn("{} configured `rtp_enabled_worlds` world ids were invalid: {}", invalidConfiguredWorldIds.size(), String.join(",", invalidConfiguredWorldIds.stream().map(ResourceLocation::toString).toList()));
                 } else {
                     EssentialCommands.LOGGER.info("All configured `rtp_enabled_worlds` world ids are valid.");
                 }
 
                 this.validRtpWorldIds.clear();
                 server.levelKeys().stream()
-                    .filter(k -> validConfiguredWorldIds.contains(k.identifier()))
+                    .filter(k -> validConfiguredWorldIds.contains(k.location()))
                     .forEach(this.validRtpWorldIds::add);
                 EssentialCommands.refreshConfigSnapshot();
             });

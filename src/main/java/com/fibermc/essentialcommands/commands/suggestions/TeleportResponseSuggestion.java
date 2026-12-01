@@ -16,7 +16,7 @@ public final class TeleportResponseSuggestion {
     public static final SuggestionProvider<CommandSourceStack> STRING_SUGGESTIONS_PROVIDER
         = ListSuggestion.ofContext((CommandContext<CommandSourceStack> context) ->
         ((ServerPlayerEntityAccess) context.getSource().getPlayer()).ec$getPlayerData().getIncomingTeleportRequests().values()
-            .stream().map((entry) -> entry.getSenderPlayer().getGameProfile().name())
+            .stream().map((entry) -> entry.getSenderPlayer().getGameProfile().getName())
             .collect(Collectors.toList())
     );
 }

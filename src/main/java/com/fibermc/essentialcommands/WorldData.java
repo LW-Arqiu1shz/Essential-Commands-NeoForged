@@ -1,5 +1,7 @@
 package com.fibermc.essentialcommands;
 
+import dev.jpcode.eccore.util.Nbt;
+
 import java.util.Optional;
 
 import com.fibermc.essentialcommands.codec.Codecs;
@@ -45,19 +47,19 @@ public class WorldData {
 
     public static WorldData fromNbt(CompoundTag nbt) {
         // Handle legacy "data" wrapper if present
-        nbt = nbt.getCompound("data").orElse(nbt);
-        nbt = WorldDataDataFixer.createDataFixer().build().fixer().update(
+        nbt = Nbt.getCompound(nbt, "data").orElse(nbt);
+        nbt = (CompoundTag) WorldDataDataFixer.createDataFixer().build().fixer().update(
             WorldDataDataFixer.TYPE,
             new Dynamic<Tag>(NbtOps.INSTANCE, nbt),
-            nbt.getIntOr(SCHEMA_VERSION_KEY, 0),
+            Nbt.getIntOr(nbt, SCHEMA_VERSION_KEY, 0),
             WorldData.SCHEMA_VERSION
-        ).getValue().asCompound().orElseThrow();
+        ).getValue();
 
         return CODEC.parse(NbtOps.INSTANCE, nbt).getOrThrow();
     }
 
     public CompoundTag toNbt() {
-        var data = CODEC.encodeStart(NbtOps.INSTANCE, this).getOrThrow().asCompound().orElseThrow();
+        var data = (CompoundTag) CODEC.encodeStart(NbtOps.INSTANCE, this).getOrThrow();
         data.putInt(SCHEMA_VERSION_KEY, SCHEMA_VERSION);
         return data;
     }

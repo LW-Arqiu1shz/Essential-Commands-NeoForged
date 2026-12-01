@@ -1,5 +1,7 @@
 package com.fibermc.essentialcommands.types;
 
+import dev.jpcode.eccore.util.Nbt;
+
 import java.util.HashMap;
 import java.util.Optional;
 
@@ -42,10 +44,8 @@ public class WarpStorage extends HashMap<String, WarpLocation> implements NbtSer
     }
 
     public CompoundTag writeNbt(CompoundTag nbt) {
-        return CODEC.encode(this, NbtOps.INSTANCE, nbt)
-            .getOrThrow()
-            .asCompound()
-            .orElseThrow();
+        return (CompoundTag) CODEC.encode(this, NbtOps.INSTANCE, nbt)
+            .getOrThrow();
     }
 
     /**
@@ -57,13 +57,13 @@ public class WarpStorage extends HashMap<String, WarpLocation> implements NbtSer
             ListTag homesNbtList = (ListTag) nbt;
             for (Tag t : homesNbtList) {
                 CompoundTag homeTag = (CompoundTag) t;
-                String name = homeTag.getString("homeName").orElseThrow();
+                String name = Nbt.getString(homeTag, "homeName").orElseThrow();
                 var location = MinecraftLocation.fromNbt(homeTag);
                 super.put(
                     name,
                     new WarpLocation(
                         location,
-                        homeTag.getString("permissionString")
+                        Nbt.getString(homeTag, "permissionString")
                             .flatMap(str -> str.isBlank() ? Optional.empty() : Optional.of(str))
                             .orElse(null),
                         name
@@ -72,8 +72,8 @@ public class WarpStorage extends HashMap<String, WarpLocation> implements NbtSer
             }
         } else {
             CompoundTag nbtCompound = (CompoundTag) nbt;
-            nbtCompound.keySet().forEach((key) -> {
-                var location = WarpLocation.fromNbt(nbtCompound.getCompound(key).orElseThrow());
+            nbtCompound.getAllKeys().forEach((key) -> {
+                var location = WarpLocation.fromNbt(Nbt.getCompound(nbtCompound, key).orElseThrow());
                 if (!key.equals(location.getName())) {
                     throw new RuntimeException("Warp key '%s' did not match home name '%s'".formatted(key, location.getName()));
                 }

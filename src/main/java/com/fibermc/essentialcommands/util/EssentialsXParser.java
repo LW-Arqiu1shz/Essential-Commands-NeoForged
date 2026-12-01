@@ -133,8 +133,8 @@ public final class EssentialsXParser {
 //                    Level.WARN,
 //                    String.format(
 //                        "World, %s, did not have a valid uid.dat file. EssentialsX homes set in this dim will likely be remapped to %s.",
-//                        world.dimension().identifier().toString(),
-//                        net.minecraft.world.level.Level.OVERWORLD.identifier().toString()
+//                        world.dimension().location().toString(),
+//                        net.minecraft.world.level.Level.OVERWORLD.location().toString()
 //                    )
 //                );
 //            }

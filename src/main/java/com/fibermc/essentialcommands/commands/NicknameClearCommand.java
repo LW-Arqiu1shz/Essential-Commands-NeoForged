@@ -22,7 +22,7 @@ public class NicknameClearCommand implements Command<CommandSourceStack> {
         //inform command sender that the nickname has been set
         senderPlayerData.sendCommandFeedback(
             "cmd.nickname.set.feedback",
-            Component.literal(targetPlayer.getGameProfile().name())
+            Component.literal(targetPlayer.getGameProfile().getName())
         );
 
         return SINGLE_SUCCESS;

@@ -69,7 +69,7 @@ public class RandomTeleportCommand implements Command<CommandSourceStack> {
         ServerLevel world = context.getSource().getLevel();
         var ecText = ECText.access(player);
         if (!CONFIG.RTP_ENABLED_WORLDS.contains(world.dimension())) {
-            var currentWorldAsText = Component.nullToEmpty(world.dimension().identifier().toString());
+            var currentWorldAsText = Component.nullToEmpty(world.dimension().location().toString());
             PlayerData.access(player).sendCommandError(TextUtil.concat(
                 ecText.getText("cmd.rtp.error.pre", TextFormatType.Error),
                 ecText.getText("cmd.rtp.error.world_not_enabled", TextFormatType.Error, currentWorldAsText)
@@ -94,7 +94,7 @@ public class RandomTeleportCommand implements Command<CommandSourceStack> {
         }
 
         threadExecutor.execute(() -> {
-            EssentialCommands.LOGGER.info("Starting RTP location search for {}", player.getGameProfile().name());
+            EssentialCommands.LOGGER.info("Starting RTP location search for {}", player.getGameProfile().getName());
 
             Stopwatch timer = Stopwatch.createStarted();
 
@@ -112,8 +112,8 @@ public class RandomTeleportCommand implements Command<CommandSourceStack> {
         public final int bottomY;
 
         public ExecutionContext(ServerLevel world) {
-            this.topY = world.getMaxY();
-            this.bottomY = world.getMinY();
+            this.topY = (world.getMaxBuildHeight() - 1);
+            this.bottomY = world.getMinBuildHeight();
         }
     }
 
@@ -214,7 +214,7 @@ public class RandomTeleportCommand implements Command<CommandSourceStack> {
     }
 
     private static boolean isSafePosition(ChunkAccess chunk, BlockPos pos, ExecutionContext ctx) {
-        if (pos.getY() <= chunk.getMinY()) {
+        if (pos.getY() <= chunk.getMinBuildHeight()) {
             return false;
         }
 

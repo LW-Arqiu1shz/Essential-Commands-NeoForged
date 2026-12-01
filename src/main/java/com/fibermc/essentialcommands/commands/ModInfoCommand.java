@@ -15,14 +15,14 @@ import dev.jpcode.eccore.util.TextUtil;
 
 public class ModInfoCommand implements Command<CommandSourceStack> {
 
-    private final String modVersion = EssentialCommands.MOD_METADATA.getVersion().getFriendlyString();
+    private final String modVersion = EssentialCommands.MOD_VERSION;
 
     @Override
     public int run(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         var senderPlayer = context.getSource().getPlayerOrException();
         var ecText = ECText.access(senderPlayer);
         PlayerData.access(senderPlayer).sendCommandFeedback(TextUtil.concat(
-            ecText.literal(EssentialCommands.MOD_METADATA.getName()),
+            ecText.literal(EssentialCommands.MOD_NAME),
             Component.literal(" "),
             ecText.accent(modVersion)
         ));

@@ -68,10 +68,8 @@ public class WarpLocation extends NamedMinecraftLocation {
 
     @Override
     public CompoundTag writeNbt(CompoundTag tag) {
-        return CODEC.encodeStart(NbtOps.INSTANCE, this)
-            .getOrThrow()
-            .asCompound()
-            .orElseThrow();
+        return (CompoundTag) CODEC.encodeStart(NbtOps.INSTANCE, this)
+            .getOrThrow();
     }
 
     public String getPermissionString() {

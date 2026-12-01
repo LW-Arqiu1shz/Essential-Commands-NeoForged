@@ -6,9 +6,8 @@ import com.fibermc.essentialcommands.events.PlayerLeaveCallback;
 import com.fibermc.essentialcommands.events.PlayerRespawnCallback;
 import com.fibermc.essentialcommands.playerdata.PlayerDataManager;
 import com.llamalad7.mixinextras.sugar.Local;
-import com.llamalad7.mixinextras.sugar.ref.LocalRef;
-import io.github.ladysnake.pal.Pal;
-import io.github.ladysnake.pal.VanillaAbilities;
+import com.fibermc.essentialcommands.ability.Pal;
+import com.fibermc.essentialcommands.ability.VanillaAbilities;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -21,7 +20,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
 
 @Mixin(PlayerList.class)
@@ -63,31 +61,8 @@ public abstract class PlayerListMixin {
         PlayerDataManager.handlePlayerDataRespawnSync(oldServerPlayerEntity, serverPlayerEntity);
     }
 
-    @SuppressWarnings({"checkstyle:NoWhitespaceBefore", "checkstyle:MethodName", "checkstyle:LineLength"})
-    @Inject(method = "respawn", at = @At(
-        value = "INVOKE",
-        // This target lets us modify respawn position and dimension (player maybe not _fully_ initialized, still)
-        target = "Lnet/minecraft/server/level/ServerPlayer;<init>(Lnet/minecraft/server/MinecraftServer;Lnet/minecraft/server/level/ServerLevel;Lcom/mojang/authlib/GameProfile;Lnet/minecraft/server/level/ClientInformation;)V"
-    ))
-    public void onRespawnPlayer_forRespawnLocationOverwrite(
-        CallbackInfoReturnable<ServerPlayer> cir
-        , @Local(ordinal = 0, argsOnly = true) ServerPlayer oldServerPlayerEntity
-        , @Local(ordinal = 0) LocalRef<TeleportTransition> teleportTargetLocalRef
-        , @Local(ordinal = 0) LocalRef<ServerLevel> teleportTargetServerWorld
-    ) {
-        PlayerDataManager.handleRespawnAtEcSpawn(oldServerPlayerEntity, (spawnLoc) -> {
-            var targetWorld = oldServerPlayerEntity.level().getServer().getLevel(spawnLoc.dim());
-            teleportTargetServerWorld.set(targetWorld);
-            teleportTargetLocalRef.set(new TeleportTransition(
-                targetWorld,
-                spawnLoc.pos(),
-                Vec3.ZERO,
-                0,
-                0,
-                TeleportTransition.DO_NOTHING
-            ));
-        });
-    }
+    // 1.21.1 backport: the respawn location override is done with NeoForge's PlayerRespawnPositionEvent
+    // (see EssentialCommands), since this version builds the new player straight from the DimensionTransition.
 
     @SuppressWarnings({"checkstyle:NoWhitespaceBefore", "checkstyle:MethodName"})
     @Inject(method = "respawn", at = @At(

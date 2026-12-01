@@ -23,7 +23,7 @@ public class ClientboundPlayerInfoUpdatePacketActionMixin {
     ClientboundPlayerInfoUpdatePacket.Action.Writer writer;
 
     @Inject(method = "<init>", at = @At(value = "RETURN"))
-    public void ctor(String string, int id, int idAgain, ClientboundPlayerInfoUpdatePacket.Action.Reader reader, ClientboundPlayerInfoUpdatePacket.Action.Writer argWriter, CallbackInfo ci) {
+    public void ctor(String string, int id, ClientboundPlayerInfoUpdatePacket.Action.Reader reader, ClientboundPlayerInfoUpdatePacket.Action.Writer argWriter, CallbackInfo ci) {
         if (!"ADD_PLAYER".equals(string)) {
             return;
         }
@@ -44,7 +44,7 @@ public class ClientboundPlayerInfoUpdatePacketActionMixin {
                 var displayName = playerData.getPlayer().getDisplayName();
                 var displayNameString = displayName.getString(16);
                 buf.writeUtf(displayNameString, 16);
-                ByteBufCodecs.GAME_PROFILE_PROPERTIES.encode(buf, entry.profile().properties());
+                ByteBufCodecs.GAME_PROFILE_PROPERTIES.encode(buf, entry.profile().getProperties());
             } else {
                 vanillaWriter.write(buf, entry);
             }

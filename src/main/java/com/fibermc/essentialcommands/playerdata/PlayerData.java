@@ -1,5 +1,7 @@
 package com.fibermc.essentialcommands.playerdata;
 
+import dev.jpcode.eccore.util.Nbt;
+
 import java.io.File;
 import java.io.IOException;
 import java.util.*;
@@ -22,9 +24,8 @@ import com.fibermc.essentialcommands.types.MinecraftLocation;
 import com.fibermc.essentialcommands.types.NamedLocationStorage;
 import com.fibermc.essentialcommands.types.NamedMinecraftLocation;
 import com.fibermc.essentialcommands.util.NicknameTextUtil;
-import io.github.ladysnake.pal.Pal;
-import io.github.ladysnake.pal.VanillaAbilities;
-import me.drex.vanish.api.VanishAPI;
+import com.fibermc.essentialcommands.ability.Pal;
+import com.fibermc.essentialcommands.ability.VanillaAbilities;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -49,8 +50,8 @@ import net.minecraft.world.entity.player.Abilities;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.phys.Vec3;
 
-import net.fabricmc.fabric.api.event.Event;
-import net.fabricmc.fabric.api.event.EventFactory;
+import com.fibermc.essentialcommands.events.Event;
+import com.fibermc.essentialcommands.events.EventFactory;
 
 import dev.jpcode.eccore.util.TextUtil;
 import dev.jpcode.eccore.util.TimeUtil;
@@ -58,6 +59,12 @@ import dev.jpcode.eccore.util.TimeUtil;
 import static com.fibermc.essentialcommands.EssentialCommands.CONFIG;
 
 public class PlayerData extends SavedData implements IServerPlayerEntityData, IFeedbackReceiver {
+
+    /** 1.21.1 backport: this class saves its own file; SavedData is only used for the dirty flag. */
+    @Override
+    public net.minecraft.nbt.CompoundTag save(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        return tag;
+    }
 
     // ServerPlayerEntity
     private ServerPlayer player;
@@ -185,13 +192,13 @@ public class PlayerData extends SavedData implements IServerPlayerEntityData, IF
 
     public static CompoundTag fixData(CompoundTag nbt) {
         // Handle legacy "data" wrapper if present
-        nbt = nbt.getCompound("data").orElse(nbt);
-        nbt = PLAYER_DATA_DATA_FIXER.update(
+        nbt = Nbt.getCompound(nbt, "data").orElse(nbt);
+        nbt = (CompoundTag) PLAYER_DATA_DATA_FIXER.update(
             PlayerDataDataFixer.TYPE,
             new Dynamic<Tag>(NbtOps.INSTANCE, nbt),
-            nbt.getIntOr(SCHEMA_VERSION_KEY, 0),
+            Nbt.getIntOr(nbt, SCHEMA_VERSION_KEY, 0),
             SCHEMA_VERSION
-        ).getValue().asCompound().orElseThrow();
+        ).getValue();
 
         return nbt;
     }
@@ -307,7 +314,7 @@ public class PlayerData extends SavedData implements IServerPlayerEntityData, IF
                 Pal.grantAbility(this.player, VanillaAbilities.INVULNERABLE, ECAbilitySources.AFK_INVULN);
             }
 
-            if (!EssentialCommands.VANISH_PRESENT || !VanishAPI.isVanished(player)) {
+            if (!EssentialCommands.VANISH_PRESENT) {
                 this.player.level().getServer().getPlayerList().broadcastSystemMessage(
                     ECText.getInstance().getText(
                         "player.afk.enter",
@@ -325,7 +332,7 @@ public class PlayerData extends SavedData implements IServerPlayerEntityData, IF
 
             Pal.revokeAbility(this.player, VanillaAbilities.INVULNERABLE, ECAbilitySources.AFK_INVULN);
 
-            if (!EssentialCommands.VANISH_PRESENT || !VanishAPI.isVanished(player)) {
+            if (!EssentialCommands.VANISH_PRESENT) {
                 this.player.level().getServer().getPlayerList().broadcastSystemMessage(
                     ECText.getInstance().getText(
                         "player.afk.exit",
@@ -527,7 +534,7 @@ public class PlayerData extends SavedData implements IServerPlayerEntityData, IF
             resultCode = 1;
             EssentialCommands.LOGGER.info(
                 "Cleared {}'s nickname",
-                this.player.getGameProfile().name()
+                this.player.getGameProfile().getName()
             );
         } else {
             // Ensure nickname does not exceed max length
@@ -547,7 +554,7 @@ public class PlayerData extends SavedData implements IServerPlayerEntityData, IF
                 EssentialCommands.LOGGER.info(
                     "{} attempted to set {}'s nickname to '{}', with insufficient permissions to do so.",
                     permissionSource.getTextName(),
-                    this.player.getGameProfile().name(),
+                    this.player.getGameProfile().getName(),
                     nickname
                 );
                 return -1;
@@ -555,7 +562,7 @@ public class PlayerData extends SavedData implements IServerPlayerEntityData, IF
 
             EssentialCommands.LOGGER.info(
                 "Set {}'s nickname to '{}'.",
-                this.player.getGameProfile().name(),
+                this.player.getGameProfile().getName(),
                 nickname
             );
 
@@ -568,9 +575,9 @@ public class PlayerData extends SavedData implements IServerPlayerEntityData, IF
                     return -3;
                 }
 
-                var nameCache = this.player.level().getServer().services().nameToIdCache();
-                boolean matchesOtherUsername = nameCache.get(candidateNormalized)
-                    .filter(profile -> !profile.id().equals(this.player.getUUID()))
+                var nameCache = this.player.server.getProfileCache();
+                boolean matchesOtherUsername = nameCache != null && nameCache.get(candidateNormalized)
+                    .filter(profile -> !profile.getId().equals(this.player.getUUID()))
                     .isPresent();
                 if (matchesOtherUsername) {
                     return -3;
@@ -591,8 +598,8 @@ public class PlayerData extends SavedData implements IServerPlayerEntityData, IF
     }
 
     public void save() {
-        CompoundTag data = CODEC.encodeStart(NbtOps.INSTANCE, this)
-            .getOrThrow().asCompound().orElseThrow();
+        CompoundTag data = (CompoundTag) CODEC.encodeStart(NbtOps.INSTANCE, this)
+            .getOrThrow();
 
         try {
             NbtIo.writeCompressed(data, this.saveFile.toPath());
@@ -611,7 +618,7 @@ public class PlayerData extends SavedData implements IServerPlayerEntityData, IF
     }
 
     private void reloadFullNickname() {
-        MutableComponent baseName = Component.literal(this.getPlayer().getGameProfile().name());
+        MutableComponent baseName = Component.literal(this.getPlayer().getGameProfile().getName());
         MutableComponent tempFullNickname = Component.empty();
         // Note: this doesn't ever display if nickname is null,
         //  because our mixin to getDisplayName does a null check on getNickname
@@ -626,7 +633,7 @@ public class PlayerData extends SavedData implements IServerPlayerEntityData, IF
 
         if (CONFIG.NICK_REVEAL_ON_HOVER) {
             tempFullNickname.setStyle(tempFullNickname.getStyle().withHoverEvent(
-                new HoverEvent.ShowText(baseName)
+                new HoverEvent(HoverEvent.Action.SHOW_TEXT, baseName)
             ));
         }
 

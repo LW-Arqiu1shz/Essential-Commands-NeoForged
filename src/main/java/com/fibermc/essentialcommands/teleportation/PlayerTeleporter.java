@@ -15,19 +15,14 @@ import org.apache.logging.log4j.Logger;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.Permission;
-import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.TamableAnimal;
-import net.minecraft.world.level.storage.TagValueInput;
-import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -37,7 +32,6 @@ import static com.fibermc.essentialcommands.EssentialCommands.CONFIG;
 
 public final class PlayerTeleporter {
     private static final Logger LOGGER = LogManager.getLogger("PlayerTeleporter");
-    private static ProblemReporter errorReporter = new ProblemReporter.Collector();
 
     private PlayerTeleporter() {}
 
@@ -100,7 +94,7 @@ public final class PlayerTeleporter {
         BlockPos playerPos = playerEntity.blockPosition();
         Vec3 targetVec = new Vec3(dest.pos().x, dest.pos().y, dest.pos().z);
 
-        playerEntity.teleportTo(targetWorld, targetVec.x, targetVec.y, targetVec.z, Set.of(), dest.headYaw(), dest.pitch(), false);
+        playerEntity.teleportTo(targetWorld, targetVec.x, targetVec.y, targetVec.z, Set.of(), dest.headYaw(), dest.pitch());
 
         if (CONFIG.TELEPORT_FOLLOWERS) {
             List<TamableAnimal> pets = detectTamedPets(playerEntity, playerPos);
@@ -148,11 +142,11 @@ public final class PlayerTeleporter {
         for (TamableAnimal pet : pets) {
             if (pet.level() != targetWorld) {
                 if (!transferEntityToWorld(pet, targetWorld, targetVec, playerEntity)) {
-                    LOGGER.warn("Failed to transfer pet {} ({}) to {}", pet.getType().getDescriptionId(), pet.getUUID(), targetWorld.dimension().identifier());
+                    LOGGER.warn("Failed to transfer pet {} ({}) to {}", pet.getType().getDescriptionId(), pet.getUUID(), targetWorld.dimension().location());
                 }
             } else {
                 targetWorld.getChunk((int) targetVec.x >> 4, (int) targetVec.z >> 4);
-                pet.randomTeleport(targetVec.x, targetVec.y + 0.5, targetVec.z, false, BlockTags.CAT_DOES_NOT_TELEPORT_TO);
+                pet.randomTeleport(targetVec.x, targetVec.y + 0.5, targetVec.z, false);
             }
         }
     }
@@ -167,24 +161,22 @@ public final class PlayerTeleporter {
      * @return true if the entity was successfully transferred, false otherwise
      */
     private static boolean transferEntityToWorld(TamableAnimal pet, ServerLevel targetWorld, Vec3 targetVec, ServerPlayer playerEntity) {
-        TagValueOutput entityData = TagValueOutput.createWithoutContext(errorReporter);
-//        entityData.
+        CompoundTag entityData = new CompoundTag();
         pet.saveAsPassenger(entityData); // Store full entity data
 
-        var entityDataReadView = TagValueInput.create(errorReporter, targetWorld.registryAccess(), entityData.buildResult());
-        Entity newPet = EntityType.loadEntityRecursive(entityDataReadView, targetWorld, EntitySpawnReason.COMMAND, (e) -> {
+        Entity newPet = EntityType.loadEntityRecursive(entityData, targetWorld, (e) -> {
             e.setPosRaw(targetVec.x, targetVec.y, targetVec.z);
             return e;
         });
 
         if (newPet instanceof TamableAnimal newTamedPet) {
             newTamedPet.setTame(true, true);
-            newTamedPet.setOwner(playerEntity);
+            newTamedPet.setOwnerUUID(playerEntity.getUUID());
             targetWorld.addFreshEntity(newTamedPet);
 
             // sanity check to make sure the entity has spawned
             if (newTamedPet.isRemoved()) {
-                LOGGER.error("Failed to spawn pet {} ({}) in {}", newTamedPet.getType().getDescriptionId(), newTamedPet.getUUID(), targetWorld.dimension().identifier());
+                LOGGER.error("Failed to spawn pet {} ({}) in {}", newTamedPet.getType().getDescriptionId(), newTamedPet.getUUID(), targetWorld.dimension().location());
                 return false;
             }
 
@@ -218,9 +210,9 @@ public final class PlayerTeleporter {
         );
     }
 
-    static boolean playerHasTpRulesBypass(ServerPlayer player, Identifier permission) {
+    static boolean playerHasTpRulesBypass(ServerPlayer player, ResourceLocation permission) {
         return (
-            (player.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.OWNERS)) && CONFIG.OPS_BYPASS_TELEPORT_RULES)
+            (player.hasPermissions(4) && CONFIG.OPS_BYPASS_TELEPORT_RULES)
                 || ECPerms.check(player.createCommandSourceStack(), permission, 5)
         );
     }

@@ -42,10 +42,10 @@ public final class ChatConfirmationPrompt {
         this.text = TextUtil.spaceBetween(
             new Component[]{
                 confirmText.setStyle(
-                    confirmText.getStyle().withClickEvent(new ClickEvent.RunCommand(
+                    confirmText.getStyle().withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, 
                         confirmCommandStr))),
                 denyText.setStyle(
-                    denyText.getStyle().withClickEvent(new ClickEvent.RunCommand(
+                    denyText.getStyle().withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, 
                         denyCommandStr))),
             },
             64,
@@ -59,7 +59,7 @@ public final class ChatConfirmationPrompt {
         this.player = player;
         this.text = Component.literal(" ".repeat(15)).append(
             text.setStyle(text.getStyle().withClickEvent(
-                new ClickEvent.RunCommand(commandStr))));
+                new ClickEvent(ClickEvent.Action.RUN_COMMAND, commandStr))));
     }
 
     public void send() {

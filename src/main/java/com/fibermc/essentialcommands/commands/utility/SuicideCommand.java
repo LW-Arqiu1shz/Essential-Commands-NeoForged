@@ -21,7 +21,7 @@ public class SuicideCommand implements Command<CommandSourceStack> {
             return 0;
         }
 
-        player.kill(player.level());
+        player.kill();
 
         return SINGLE_SUCCESS;
     }

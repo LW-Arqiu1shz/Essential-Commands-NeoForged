@@ -9,7 +9,6 @@ import com.fibermc.essentialcommands.teleportation.TeleportManager;
 
 import net.minecraft.server.MinecraftServer;
 
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 
 public final class ManagerLocator {
 
@@ -44,10 +43,12 @@ public final class ManagerLocator {
         this.tpManager = TeleportManager.getInstance();
         this.worldDataManager = WorldDataManager.createForServer(server);
         this.offlinePlayerRepo = new OfflinePlayerRepo(server);
-        ServerLifecycleEvents.SERVER_STARTED.register(server1 -> {
-            serverStartActions.values().forEach(a -> a.accept(server));
-            serverStarted = true;
-        });
+    }
+
+    /** NeoForge port: called from ServerStartedEvent (Fabric registered a SERVER_STARTED listener here). */
+    public void onServerStarted(MinecraftServer server) {
+        serverStartActions.values().forEach(a -> a.accept(this.server));
+        serverStarted = true;
     }
 
     public PlayerDataManager getPlayerDataManager() {

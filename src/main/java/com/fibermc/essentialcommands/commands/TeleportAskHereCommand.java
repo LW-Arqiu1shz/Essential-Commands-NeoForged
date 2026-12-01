@@ -49,7 +49,7 @@ public class TeleportAskHereCommand implements Command<CommandSourceStack> {
             targetPlayerEcText.accent(senderPlayer.getScoreboardName())
         );
 
-        String senderName = senderPlayer.getGameProfile().name();
+        String senderName = senderPlayer.getGameProfile().getName();
         new ChatConfirmationPrompt(
             targetPlayer,
             "/tpaccept " + senderName,

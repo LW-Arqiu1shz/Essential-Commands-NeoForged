@@ -1,5 +1,7 @@
 package com.fibermc.essentialcommands.types;
 
+import dev.jpcode.eccore.util.Nbt;
+
 import com.fibermc.essentialcommands.codec.Codecs;
 import com.fibermc.essentialcommands.playerdata.PlayerProfile;
 import com.fibermc.essentialcommands.text.TextFormatType;
@@ -12,7 +14,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
@@ -67,15 +69,15 @@ public class MinecraftLocation {
     public MinecraftLocation(CompoundTag tag) {
         this.dim = ResourceKey.create(
             Registries.DIMENSION,
-            Identifier.tryParse(tag.getString("WorldRegistryKey").orElseThrow())
+            ResourceLocation.tryParse(Nbt.getString(tag, "WorldRegistryKey").orElseThrow())
         );
         this.pos = new Vec3(
-            tag.getDouble("x").orElseThrow(),
-            tag.getDouble("y").orElseThrow(),
-            tag.getDouble("z").orElseThrow()
+            Nbt.getDouble(tag, "x").orElseThrow(),
+            Nbt.getDouble(tag, "y").orElseThrow(),
+            Nbt.getDouble(tag, "z").orElseThrow()
         );
-        this.headYaw = tag.getFloat("headYaw").orElse(0f);
-        this.pitch = tag.getFloat("pitch").orElse(0f);
+        this.headYaw = Nbt.getFloat(tag, "headYaw").orElse(0f);
+        this.pitch = Nbt.getFloat(tag, "pitch").orElse(0f);
     }
 
     public CompoundTag asNbt() {
@@ -88,10 +90,8 @@ public class MinecraftLocation {
     }
 
     public CompoundTag writeNbt(CompoundTag tag) {
-        return CODEC.encodeStart(NbtOps.INSTANCE, this)
-            .getOrThrow()
-            .asCompound()
-            .orElseThrow();
+        return (CompoundTag) CODEC.encodeStart(NbtOps.INSTANCE, this)
+            .getOrThrow();
     }
 
     protected MutableComponent toLiteralTextSimple() {

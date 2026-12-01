@@ -20,7 +20,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.players.NameAndId;
 import net.minecraft.world.level.Level;
 
 import static com.fibermc.essentialcommands.EssentialCommands.LOGGER;
@@ -59,7 +58,7 @@ public final class EssentialsConvertor {
     //  are some good ideas here that might be worth carrying over
     @SuppressWarnings("UnreachableCode") // for some reason IDEA 2024.1 hates casting and grays out everything after (L94)
     public static void homeConvert(MinecraftServer server) {
-        var nameToIdCache = server.services().nameToIdCache();
+        var nameToIdCache = server.getProfileCache();
         File oldUsersDataDictionary = OLD_USERDATA_PATH.toFile();
         if (!oldUsersDataDictionary.exists() || oldUsersDataDictionary.isFile()) {
             oldUsersDataDictionary.mkdirs();
@@ -73,7 +72,7 @@ public final class EssentialsConvertor {
             int counter = 0;
 
             for (ServerLevel world : server.getAllLevels()) {
-                worldMap.put(world.dimension().identifier().toString(), world);
+                worldMap.put(world.dimension().location().toString(), world);
             }
 
             for (File oldUserDataFile : oldUserDataFiles) {
@@ -84,7 +83,7 @@ public final class EssentialsConvertor {
 
                         if (data.containsKey("homes")) {
                             String playerName = (String) data.get("last-account-name");
-                            Optional<NameAndId> playerCache = nameToIdCache.get(playerName);
+                            Optional<GameProfile> playerCache = nameToIdCache == null ? Optional.empty() : nameToIdCache.get(playerName);
 
                             GameProfile playerProfile = new GameProfile(UUID.fromString(oldUserDataFile.getName().replaceAll(".yml", "").replaceAll(".yaml", "")), playerName);
 
@@ -142,7 +141,7 @@ public final class EssentialsConvertor {
         Map<String, MinecraftLocation> locationMap = new HashMap<>();
 
         for (Level world : server.getAllLevels()) {
-            worldMap.put(world.dimension().identifier().toString(), world);
+            worldMap.put(world.dimension().location().toString(), world);
         }
 
         for (File oldWarpFile : oldWarpFiles) {

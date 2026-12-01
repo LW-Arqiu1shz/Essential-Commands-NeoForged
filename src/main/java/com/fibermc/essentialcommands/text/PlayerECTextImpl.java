@@ -1,7 +1,7 @@
 package com.fibermc.essentialcommands.text;
 
 import com.fibermc.essentialcommands.types.IStyleProvider;
-import xyz.nucleoid.server.translations.api.LocalizationTarget;
+import com.fibermc.essentialcommands.text.lang.LocalizationTarget;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;

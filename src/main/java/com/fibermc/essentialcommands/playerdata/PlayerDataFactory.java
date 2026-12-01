@@ -1,5 +1,7 @@
 package com.fibermc.essentialcommands.playerdata;
 
+import dev.jpcode.eccore.util.Nbt;
+
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -79,7 +81,7 @@ public final class PlayerDataFactory {
             try {
                 CompoundTag tag = NbtIo.readCompressed(saveFile.toPath(), NbtAccounter.unlimitedHeap());
                 // Handle legacy "data" wrapper if present
-                CompoundTag dataTag = tag.getCompound("data").orElse(tag);
+                CompoundTag dataTag = Nbt.getCompound(tag, "data").orElse(tag);
 
                 playerData = PlayerData.CODEC.parse(
                     NbtOps.INSTANCE,

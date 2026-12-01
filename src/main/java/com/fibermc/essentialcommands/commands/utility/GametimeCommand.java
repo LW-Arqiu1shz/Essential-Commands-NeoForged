@@ -15,7 +15,7 @@ import net.minecraft.network.chat.HoverEvent;
 
 public class GametimeCommand implements Command<CommandSourceStack> {
 
-    private final String modVersion = EssentialCommands.MOD_METADATA.getVersion().getFriendlyString();
+    private final String modVersion = EssentialCommands.MOD_VERSION;
     private static final int TICKS_PER_SECOND = 20;
     private static final int SECONDS_PER_MINUTE = 60;
     private static final int MINUTES_PER_HOUR = 60;
@@ -52,6 +52,6 @@ public class GametimeCommand implements Command<CommandSourceStack> {
                 Component.literal(formatGameTimeOfDay(time)).setStyle(styleProvider.getStyle(TextFormatType.Accent)))
             .setStyle(styleProvider.getStyle(TextFormatType.Default)
                 .withHoverEvent(
-                    new HoverEvent.ShowText(Component.literal(String.valueOf(time % 24000L)))));
+                    new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal(String.valueOf(time % 24000L)))));
     }
 }

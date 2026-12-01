@@ -7,15 +7,15 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import com.mojang.authlib.GameProfile;
-import com.mojang.authlib.services.response.NameAndId;
 
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerPlayer;
 
+/** 1.21.1 backport: GameProfile instead of NameAndId, profile cache lookup, PlayerList#load. */
 public class OfflinePlayerRepo {
 
-    private final HashMap<String, NameAndId> gameProfileCache = new HashMap<>();
+    private final HashMap<String, GameProfile> gameProfileCache = new HashMap<>();
     private final MinecraftServer server;
 
     public OfflinePlayerRepo(MinecraftServer server) {
@@ -24,40 +24,43 @@ public class OfflinePlayerRepo {
 
     public CompletableFuture<ServerPlayer> getOfflinePlayerByNameAsync(String playerName) {
         return getGameProfile(playerName)
-            .handle(((gameProfile, throwable) -> gameProfile.map(this::getOfflinePlayer).orElse(null)));
+            .handle(((gameProfile, throwable) -> gameProfile == null ? null : gameProfile.map(this::getOfflinePlayer).orElse(null)));
     }
 
-    public ServerPlayer getOfflinePlayer(NameAndId playerProfile) {
+    public ServerPlayer getOfflinePlayer(GameProfile playerProfile) {
         var player = new ServerPlayer(
             server,
             server.overworld(),
-            new GameProfile(playerProfile.id(), playerProfile.name()),
+            new GameProfile(playerProfile.getId(), playerProfile.getName()),
             ClientInformation.createDefault());
 
-        server.getPlayerList().loadPlayerData(new net.minecraft.server.players.NameAndId(playerProfile.id(), playerProfile.name()));
+        server.getPlayerList().load(player);
 
         return player;
     }
 
-    public CompletableFuture<Optional<NameAndId>> getGameProfile(String playerName) {
+    public CompletableFuture<Optional<GameProfile>> getGameProfile(String playerName) {
         var profile = gameProfileCache.get(playerName);
         if (profile != null) {
-            CompletableFuture.completedFuture(profile);
+            return CompletableFuture.completedFuture(Optional.of(profile));
         }
         return requestGameProfile(playerName)
             .whenComplete((gameProfile, err) -> {
-                gameProfile.ifPresent(nameAndId -> gameProfileCache.put(nameAndId.name(), nameAndId));
+                if (gameProfile != null) {
+                    gameProfile.ifPresent(p -> gameProfileCache.put(p.getName(), p));
+                }
             });
     }
 
     private final ExecutorService gameProfileExecutor = Executors.newVirtualThreadPerTaskExecutor();
 
-    private CompletableFuture<Optional<NameAndId>> requestGameProfile(String playerName) {
-        CompletableFuture<Optional<NameAndId>> completable = new CompletableFuture<>();
+    private CompletableFuture<Optional<GameProfile>> requestGameProfile(String playerName) {
+        CompletableFuture<Optional<GameProfile>> completable = new CompletableFuture<>();
 
         gameProfileExecutor.execute(() -> {
             try {
-                completable.complete(server.services().profileRepository().findProfileByName(playerName));
+                var cache = server.getProfileCache();
+                completable.complete(cache == null ? Optional.empty() : cache.get(playerName));
             } catch (Exception ex) {
                 completable.completeExceptionally(ex);
             }

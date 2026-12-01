@@ -5,9 +5,7 @@ import com.fibermc.essentialcommands.commands.helpers.FeedbackReceiver;
 import com.fibermc.essentialcommands.playerdata.PlayerData;
 import com.fibermc.essentialcommands.text.ECText;
 import com.fibermc.essentialcommands.text.TextFormatType;
-import eu.pb4.placeholders.api.ParserContext;
-import eu.pb4.placeholders.api.node.TextNode;
-import eu.pb4.placeholders.api.parsers.TagParser;
+import dev.jpcode.eccore.util.SimpleTagParser;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -19,7 +17,6 @@ import net.minecraft.commands.arguments.ComponentArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.ResolutionContext;
 import net.minecraft.server.level.ServerPlayer;
 
 import dev.jpcode.eccore.util.TextUtil;
@@ -29,7 +26,7 @@ import static com.fibermc.essentialcommands.EssentialCommands.CONFIG;
 public class NicknameSetCommand implements Command<CommandSourceStack> {
     @Override
     public int run(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
-        return exec(context, ComponentArgument.getRawComponent(context, "nickname"));
+        return exec(context, ComponentArgument.getComponent(context, "nickname"));
     }
 
     public static int runStringToText(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
@@ -42,17 +39,11 @@ public class NicknameSetCommand implements Command<CommandSourceStack> {
         var sender = context.getSource();
 
         var nicknameWithContext = ECPerms.check(sender, ECPerms.Registry.nickname_selector_and_ctx, 2)
-            ? ComponentUtils.resolve(
-                ResolutionContext.builder()
-                    .withSource(sender)
-                    .withEntityOverride(targetPlayer)
-                    .build(),
-                rawNicknameText,
-                0)
+            ? ComponentUtils.updateForEntity(sender, rawNicknameText, targetPlayer, 0)
             : rawNicknameText;
 
         var nicknameText = ECPerms.check(sender, ECPerms.Registry.nickname_placeholders, 2)
-            ? TagParser.DEFAULT_SAFE.parseComponent(TextNode.convert(nicknameWithContext), ParserContext.of())
+            ? SimpleTagParser.parseComponent(nicknameWithContext, true)
             : nicknameWithContext;
 
         int successCode = PlayerData.access(targetPlayer).setNickname(nicknameText, sender);
@@ -65,7 +56,7 @@ public class NicknameSetCommand implements Command<CommandSourceStack> {
         if (successCode >= 0) {
             senderFeedbackReceiver.sendCommandFeedback(
                 "cmd.nickname.set.feedback",
-                nicknameText != null ? nicknameText : Component.literal(targetPlayer.getGameProfile().name())
+                nicknameText != null ? nicknameText : Component.literal(targetPlayer.getGameProfile().getName())
             );
         } else {
             MutableComponent failReason = switch (successCode) {

@@ -27,7 +27,7 @@ public final class PlayerUtilities {
                     vec3d.y() + boxHeight,
                     vec3d.z() + boxHorizontalSize
                 ),
-                (entity) -> entity.isPreventingPlayerRest(world, player)
+                (entity) -> entity.isPreventingPlayerRest(player)
             );
 
         return !list.isEmpty();

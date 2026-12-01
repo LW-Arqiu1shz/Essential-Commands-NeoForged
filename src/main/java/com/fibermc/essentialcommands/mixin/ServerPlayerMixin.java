@@ -24,9 +24,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.Relative;
+import net.minecraft.world.entity.RelativeMovement;
 import net.minecraft.world.level.GameType;
-import net.minecraft.world.level.portal.TeleportTransition;
+import net.minecraft.world.level.portal.DimensionTransition;
 
 import static com.fibermc.essentialcommands.EssentialCommands.BACKING_CONFIG;
 import static com.fibermc.essentialcommands.EssentialCommands.CONFIG;
@@ -36,7 +36,7 @@ import static com.fibermc.essentialcommands.EssentialCommands.CONFIG;
 public abstract class ServerPlayerMixin extends PlayerMixin implements ServerPlayerEntityAccess {
 
     @Shadow
-    public abstract GameType gameMode();
+    public abstract boolean isSpectator();
 
     @Unique
     public QueuedTeleport ecQueuedTeleport;
@@ -46,8 +46,8 @@ public abstract class ServerPlayerMixin extends PlayerMixin implements ServerPla
         PlayerDeathCallback.EVENT.invoker().onDeath(((ServerPlayer) (Object) this), damageSource);
     }
 
-    @Inject(method = "hurtServer", at = @At("RETURN"))
-    public void onDamage(ServerLevel world, DamageSource damageSource, float amount, CallbackInfoReturnable<Boolean> cir) {
+    @Inject(method = "hurt", at = @At("RETURN"))
+    public void onDamage(DamageSource damageSource, float amount, CallbackInfoReturnable<Boolean> cir) {
         // If damage was actually applied...
         if (cir.getReturnValue()) {
             PlayerDamageCallback.EVENT.invoker().onPlayerDamaged(
@@ -62,11 +62,11 @@ public abstract class ServerPlayerMixin extends PlayerMixin implements ServerPla
 //        ((ServerPlayerEntityAccess) this).getEcPlayerData().updatePlayer(((ServerPlayerEntity) (Object) this));
     }
 
-    @Inject(method = "teleport(Lnet/minecraft/world/level/portal/TeleportTransition;)Lnet/minecraft/server/level/ServerPlayer;", at = @At(
+    @Inject(method = "changeDimension(Lnet/minecraft/world/level/portal/DimensionTransition;)Lnet/minecraft/world/entity/Entity;", at = @At(
         value = "INVOKE",
         target = "Lnet/minecraft/server/players/PlayerList;sendAllPlayerInfo(Lnet/minecraft/server/level/ServerPlayer;)V"
     ))
-    public void onTeleportBetweenWorlds(TeleportTransition teleportTarget, CallbackInfoReturnable<Entity> cir) {
+    public void onTeleportBetweenWorlds(DimensionTransition teleportTarget, CallbackInfoReturnable<Entity> cir) {
         var playerData = this.ec$getPlayerData();
         playerData.updatePlayerEntity((ServerPlayer) (Object) this);
     }
@@ -161,9 +161,9 @@ public abstract class ServerPlayerMixin extends PlayerMixin implements ServerPla
     }
 
     // Teleport hook (for /back)
-    @Inject(method = "teleportTo(Lnet/minecraft/server/level/ServerLevel;DDDLjava/util/Set;FFZ)Z", at = @At("HEAD"))
-    public void onTeleport(ServerLevel world, double destX, double destY, double destZ, Set<Relative> flags, float yaw, float pitch, boolean resetCamera, CallbackInfoReturnable<Boolean> cir) {
-        if (gameMode() != GameType.SPECTATOR) {
+    @Inject(method = "teleportTo(Lnet/minecraft/server/level/ServerLevel;DDDLjava/util/Set;FF)Z", at = @At("HEAD"))
+    public void onTeleport(ServerLevel world, double destX, double destY, double destZ, Set<RelativeMovement> flags, float yaw, float pitch, CallbackInfoReturnable<Boolean> cir) {
+        if (!isSpectator()) {
             this.ec$getPlayerData().setPreviousLocation(new MinecraftLocation((ServerPlayer) (Object) this));
         }
     }
