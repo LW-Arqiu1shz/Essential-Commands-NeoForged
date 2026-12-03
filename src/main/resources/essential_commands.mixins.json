@@ -19,9 +19,7 @@
     "SleepStatusMixin",
     "TeleportCommandMixin"
   ],
-  "client": [
-    "client.ModListSearchMixin"
-  ],
+  "client": [],
   "injectors": {
     "defaultRequire": 1
   },
