@@ -1,3 +1,15 @@
+## Essential Commands NeoForged `v1.0.1`
+
+- 优化通用模组逻辑，转而使用通用库而非重复代码 / Uses the shared library (Arqiu Core) instead of duplicated code
+
+--- --- ---
+
+## Essential Commands NeoForged `v1.0.0`
+
+- 首个版本：把 Essential Commands 0.42.0 移植到 NeoForge / First version: port of Essential Commands 0.42.0 to NeoForge
+
+--- --- ---
+
 ## Essential Commands `v0.42.0` (mc 26.3)
 
 update to mc 26.3 by @arnokeesman
