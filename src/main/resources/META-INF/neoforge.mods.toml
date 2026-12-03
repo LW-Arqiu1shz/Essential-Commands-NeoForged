@@ -9,7 +9,8 @@ version = "${mod_version}"
 displayName = "Essential Commands NeoForged"
 description = '''Various commands to improve your Minecraft experience! (tpa, home, back, warp)
 Unofficial NeoForge port of the Fabric mod Essential Commands by John Paul R.'''
-authors = "John Paul R. (JP79194); NeoForge port: Arqiu-owo"
+authors = "Arqiu-owo"
+credits = "Original mod: Essential Commands by John Paul R. (JP79194), MIT License"
 displayURL = "https://github.com/LW-Arqiu1shz/Essential-Commands-NeoForged"
 logoFile = "assets/essential_commands/icon.jpg"
 iconFile = "icon.png"
